@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title> — Ayush · Video Editor, Tamil Nadu <!DOCTYPE html>
+<html>
+<head>
+    <style>
+        .logo {
+            display: flex;
+            align-items: center;
+        }
+
+        .logo-img {
+            width: 40px;
+            height: 40px;
+            margin-right: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+<a href="#" class="logo">
+    <img src="C:/Users/Welcome/Desktop/logo editizique.jpg" class="logo-img">
+    COLORS
+</a>
+
+</body>
+</html></title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --black:#0d0d0d;
+    --white:#f7f5f2;
+    --red:#c81e1e;
+    --red-deep:#7a0e0e;
+    --line:#1c1c1c;
+    --grey:#6b6b68;
+    --paper:#ededea;
+    --disp: 'Archivo', sans-serif;
+    --body: 'Space Grotesk', sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--white);
+    color:var(--black);
+    font-family:var(--body);
+    overflow-x:hidden;
+  }
+  ::selection{background:var(--red);color:var(--white);}
+  a{color:inherit;text-decoration:none;}
+  img{display:block;max-width:100%;}
+
+  /* ===== Timecode scrubber - signature element ===== */
+  #scrubber{
+    position:fixed;top:0;left:0;width:100%;height:4px;
+    background:var(--line);z-index:1000;
+  }
+  #scrubber-fill{
+    height:100%;background:var(--red);width:0%;
+    transition:width .08s linear;
+  }
+  #tc-readout{
+    position:fixed;top:10px;right:16px;z-index:1000;
+    font-family:var(--mono);font-size:11px;letter-spacing:.05em;
+    color:var(--black);background:var(--white);
+    padding:4px 8px;border:1px solid var(--line);border-radius:4px;
+    opacity:.85;
+  }
+  @media (max-width:720px){#tc-readout{display:none;}}
+
+  .wrap{max-width:1180px;margin:0 auto;padding:0 32px;}
+  @media (max-width:720px){.wrap{padding:0 20px;}}
+
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:8px;
+    font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--red);margin-bottom:18px;
+  }
+  .eyebrow::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--red);}
+
+  h1,h2,h3{font-family:var(--disp);font-weight:800;letter-spacing:-.02em;line-height:1.02;}
+
+  .pill{
+    display:inline-flex;align-items:center;gap:8px;
+    background:var(--black);color:var(--white);
+    padding:14px 26px;border-radius:100px;
+    font-family:var(--body);font-weight:600;font-size:14.5px;
+    border:1px solid var(--black);
+    transition:transform .25s ease, background .25s ease, color .25s ease;
+    cursor:pointer;
+  }
+  .pill:hover{background:var(--white);color:var(--black);transform:translateY(-2px);}
+  .pill.ghost{
+    background:transparent;color:var(--black);border:1px solid var(--line);
+  }
+  .pill.ghost:hover{background:var(--black);color:var(--white);transform:translateY(-2px);}
+  .pill.on-dark{background:var(--white);color:var(--black);border-color:var(--white);}
+  .pill.on-dark:hover{background:var(--red);color:var(--white);border-color:var(--red);}
+
+  /* ===== Navbar ===== */
+  nav{
+    position:sticky;top:0;z-index:900;
+    background:rgba(247,245,242,.86);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  nav .wrap{
+    display:flex;align-items:center;justify-content:space-between;
+    height:76px;
+  }
+  .logo{
+    display:flex;align-items:center;gap:10px;
+    font-family:var(--disp);font-weight:900;font-size:19px;letter-spacing:-.01em;
+  }
+  .logo .dot{
+    width:30px;height:30px;border-radius:50%;
+    background:var(--black);
+    display:flex;align-items:center;justify-content:center;
+    position:relative;
+  }
+  .logo .dot::after{
+    content:'';width:9px;height:9px;border-radius:50%;background:var(--red);
+  }
+  .navlinks{display:flex;gap:34px;align-items:center;}
+  .navlinks a{
+    font-size:14.5px;font-weight:500;color:var(--black);position:relative;
+    padding:4px 0;
+  }
+  .navlinks a::after{
+    content:'';position:absolute;left:0;bottom:-2px;width:0;height:2px;background:var(--red);
+    transition:width .25s ease;
+  }
+  .navlinks a:hover::after{width:100%;}
+  @media (max-width:880px){.navlinks{display:none;}}
+
+  /* ===== Hero ===== */
+  header.hero{
+    padding:96px 0 60px;
+    position:relative;
+  }
+  .hero-grid{
+    display:grid;grid-template-columns:1.1fr .9fr;gap:56px;align-items:center;
+  }
+  @media (max-width:900px){.hero-grid{grid-template-columns:1fr;gap:40px;}}
+
+  .hero h1{font-size:clamp(40px,5.4vw,64px);}
+  .hero p.sub{
+    margin-top:22px;max-width:480px;font-size:16.5px;line-height:1.65;color:var(--grey);
+  }
+  .hero-ctas{display:flex;gap:14px;margin-top:32px;flex-wrap:wrap;}
+
+  .hero-stats{display:flex;gap:46px;margin-top:54px;}
+  .stat-num{font-family:var(--disp);font-weight:900;font-size:38px;}
+  .stat-num span{color:var(--red);}
+  .stat-label{font-size:13px;color:var(--grey);margin-top:4px;}
+
+  .hero-frame{
+    position:relative;border-radius:24px;overflow:hidden;
+    aspect-ratio:4/5;
+    background:
+      radial-gradient(120% 90% at 70% 0%, #e23b3b 0%, #8a0e0e 45%, #1a0303 100%);
+    box-shadow:0 30px 60px -20px rgba(0,0,0,.35);
+  }
+  .hero-frame .grain{
+    position:absolute;inset:0;mix-blend-mode:overlay;opacity:.35;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .hero-frame .tc-overlay{
+    position:absolute;left:14px;bottom:14px;
+    font-family:var(--mono);font-size:12px;color:#fff;
+    background:rgba(0,0,0,.45);padding:5px 10px;border-radius:5px;letter-spacing:.04em;
+  }
+  .hero-frame .rec{
+    position:absolute;right:14px;top:14px;
+    display:flex;align-items:center;gap:6px;
+    font-family:var(--mono);font-size:11px;color:#fff;
+    background:rgba(0,0,0,.45);padding:5px 10px;border-radius:5px;
+  }
+  .rec .led{width:7px;height:7px;border-radius:50%;background:#ff3b3b;animation:blink 1.4s infinite;}
+  @keyframes blink{0%,40%{opacity:1;}50%,90%{opacity:.2;}100%{opacity:1;}}
+
+  /* ===== Section heading shared ===== */
+  .section{padding:100px 0;}
+  .section-head{max-width:640px;text-align:center;margin:0 auto 56px;}
+  .section-head h2{font-size:clamp(30px,4vw,44px);}
+  .section-head.left{text-align:left;margin:0 0 50px;}
+
+  /* ===== About / bento ===== */
+  #about .about-grid{
+    display:grid;grid-template-columns:1.05fr .95fr;gap:60px;align-items:start;
+  }
+  @media (max-width:900px){#about .about-grid{grid-template-columns:1fr;}}
+
+  .bento{
+    display:grid;grid-template-columns:1.3fr 1fr;grid-template-rows:200px 200px;gap:14px;
+  }
+  .bento-card{
+    border-radius:18px;position:relative;overflow:hidden;
+  }
+  .bento-card .tc-tag{
+    position:absolute;left:10px;bottom:10px;
+    font-family:var(--mono);font-size:10.5px;color:#fff;
+    background:rgba(0,0,0,.4);padding:3px 8px;border-radius:4px;
+  }
+  .b1{grid-row:1 / 3;background:linear-gradient(160deg,#d62b2b,#3a0707);}
+  .b2{background:linear-gradient(160deg,#1c1c1c,#000);}
+  .b3{background:linear-gradient(160deg,#ad1f1f 0%, #1c0202 100%);}
+
+  .checklist{list-style:none;margin-top:8px;}
+  .checklist li{
+    display:flex;gap:12px;align-items:flex-start;
+    padding:16px 0;border-top:1px solid var(--line);
+    font-size:15px;
+  }
+  .checklist li:first-child{border-top:none;}
+  .checklist .num{
+    font-family:var(--mono);font-size:12px;color:var(--red);min-width:26px;padding-top:2px;
+  }
+  .checklist strong{display:block;font-weight:700;margin-bottom:2px;}
+  .checklist span.d{color:var(--grey);font-size:14px;}
+
+  /* ===== Services ===== */
+  .services-grid{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
+  }
+  @media (max-width:880px){.services-grid{grid-template-columns:repeat(2,1fr);}}
+  @media (max-width:560px){.services-grid{grid-template-columns:1fr;}}
+  .service-card{
+    background:var(--white);border:1px solid var(--line);border-radius:18px;
+    padding:28px 26px;transition:border-color .25s ease, background .25s ease;
+  }
+  .service-card:hover{border-color:var(--red);background:#fffafa;}
+  .service-icon{
+    width:42px;height:42px;border-radius:10px;background:var(--black);
+    display:flex;align-items:center;justify-content:center;margin-bottom:18px;
+  }
+  .service-card h4{font-family:var(--disp);font-size:17px;font-weight:700;margin-bottom:8px;}
+  .service-card p{font-size:14px;color:var(--grey);line-height:1.6;}
+
+  /* ===== Pricing ===== */
+  #pricing{background:var(--paper);}
+  .price-grid{
+    display:grid;grid-template-columns:1fr 1fr;gap:24px;
+  }
+  @media (max-width:820px){.price-grid{grid-template-columns:1fr;}}
+  .price-card{
+    background:#fff;border:1px solid var(--line);border-radius:22px;
+    padding:38px 34px;position:relative;
+  }
+  .price-card.feat{border-color:var(--black);box-shadow:0 18px 50px -24px rgba(0,0,0,.3);}
+  .badge{
+    position:absolute;top:30px;right:30px;
+    background:var(--red);color:#fff;font-size:11px;font-weight:700;
+    padding:5px 12px;border-radius:100px;font-family:var(--mono);letter-spacing:.04em;
+  }
+  .price-card h3{font-family:var(--disp);font-size:20px;font-weight:700;}
+  .price-card .amt{
+    font-family:var(--disp);font-weight:900;font-size:42px;margin-top:14px;
+  }
+  .price-card .amt sup{font-size:16px;color:var(--grey);font-weight:600;}
+  .price-card p.desc{margin-top:10px;color:var(--grey);font-size:14px;}
+  .price-card .pill{margin-top:24px;width:100%;justify-content:center;}
+  .price-list{list-style:none;margin-top:28px;display:grid;gap:13px;}
+  .price-list li{display:flex;gap:10px;font-size:14px;align-items:flex-start;}
+  .price-list li svg{flex-shrink:0;margin-top:2px;}
+
+  /* ===== FAQ ===== */
+  .faq-item{
+    border-top:1px solid var(--line);
+  }
+  .faq-item:last-child{border-bottom:1px solid var(--line);}
+  .faq-q{
+    display:flex;justify-content:space-between;align-items:center;
+    padding:24px 4px;cursor:pointer;font-weight:600;font-size:16px;font-family:var(--disp);
+  }
+  .faq-q .plus{
+    font-family:var(--mono);font-size:20px;color:var(--red);
+    transition:transform .3s ease;flex-shrink:0;margin-left:20px;
+  }
+  .faq-item.open .plus{transform:rotate(45deg);}
+  .faq-a{
+    max-height:0;overflow:hidden;transition:max-height .35s ease;
+  }
+  .faq-a p{padding:0 4px 24px;color:var(--grey);font-size:14.5px;line-height:1.65;max-width:680px;}
+
+  /* ===== CTA / contact ===== */
+  #contact .cta-box{
+    background:var(--black);border-radius:28px;
+    padding:64px 56px;display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;
+    position:relative;overflow:hidden;
+  }
+  @media (max-width:820px){#contact .cta-box{grid-template-columns:1fr;padding:48px 30px;}}
+  .cta-box::before{
+    content:'';position:absolute;right:-60px;top:-60px;width:280px;height:280px;
+    background:radial-gradient(circle, var(--red) 0%, transparent 70%);
+    opacity:.5;
+  }
+  .cta-box h2{color:var(--white);font-size:clamp(28px,3.6vw,42px);position:relative;z-index:1;}
+  .cta-box p{color:#bdbdbd;margin-top:14px;max-width:420px;font-size:15px;position:relative;z-index:1;}
+  .cta-box .pill{margin-top:26px;position:relative;z-index:1;}
+  .cta-frame{
+    border-radius:18px;aspect-ratio:1/1;
+    background:linear-gradient(150deg,#d62b2b,#2a0606);
+    position:relative;overflow:hidden;
+    z-index:1;
+  }
+  .cta-frame .tc-overlay{
+    position:absolute;left:12px;bottom:12px;font-family:var(--mono);font-size:11px;color:#fff;
+    background:rgba(0,0,0,.4);padding:4px 9px;border-radius:5px;
+  }
+
+  /* contact form */
+  .contact-form{margin-top:32px;display:grid;gap:12px;position:relative;z-index:1;}
+  .contact-form input,.contact-form textarea{
+    background:#161616;border:1px solid #2a2a2a;color:#fff;
+    border-radius:10px;padding:13px 16px;font-family:var(--body);font-size:14px;
+    width:100%;
+  }
+  .contact-form input::placeholder,.contact-form textarea::placeholder{color:#7a7a7a;}
+  .contact-form button{align-self:start;margin-top:4px;}
+  .form-note{font-size:12px;color:#7a7a7a;margin-top:10px;}
+
+  /* ===== Footer ===== */
+  footer{padding:54px 0 30px;border-top:1px solid var(--line);}
+  .footer-grid{
+    display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:32px;
+  }
+  @media (max-width:780px){.footer-grid{grid-template-columns:1fr 1fr;}}
+  .footer-grid h5{font-family:var(--mono);font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--grey);margin-bottom:14px;}
+  .footer-grid ul{list-style:none;display:grid;gap:10px;}
+  .footer-grid a{font-size:14px;}
+  .footer-grid a:hover{color:var(--red);}
+  .footer-bottom{
+    display:flex;justify-content:space-between;align-items:center;
+    margin-top:50px;padding-top:24px;border-top:1px solid var(--line);
+    font-size:13px;color:var(--grey);flex-wrap:wrap;gap:10px;
+  }
+
+  /* reveal animation */
+  .reveal{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s ease;}
+  .reveal.in{opacity:1;transform:translateY(0);}
+
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;animation:none !important;}
+    .reveal{opacity:1;transform:none;}
+  }
+
+  :focus-visible{outline:2px solid var(--red);outline-offset:3px;}
+</style>
+</head>
+<body>
+
+<div id="scrubber"><div id="scrubber-fill"></div></div>
+<div id="tc-readout">00:00:00:00</div>
+
+<nav>
+  <div class="wrap">
+    <!DOCTYPE html>
+<html>
+<head>
+    <style>
+        .logo {
+            display: flex;
+            align-items: center;
+        }
+
+        .logo-img {
+            width: 40px;
+            height: 40px;
+            margin-right: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+<a href="#" class="logo">
+    <img src="C:\editizique folder\LOGO.jpg" class="logo-img">
+    COLORS
+</a>
+
+</body>
+</html> 
+
+    <div class="navlinks">
+      <a href="#about">About</a>
+      <a href="#works">Works</a>
+      <a href="#services">Services</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#faq">FAQ</a>
+    </div>
+    <a href="#contact" class="pill">Contact me</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="eyebrow">Welcome</div>
+      <h1>Professional video<br>editing that performs</h1>
+      <p class="sub">I'm Ayush, a freelance video editor based in Tamil Nadu, India — 3 years cutting branding content, reels and YouTube content for clients who care about pacing as much as polish.</p>
+      <div class="hero-ctas">
+        <a href="#contact" class="pill">Contact me</a>
+      </div>
+      <div class="hero-stats reveal">
+        <div>
+          <div class="stat-num">30<span>+</span></div>
+          <div class="stat-label">Projects completed</div>
+        </div>
+        <div>
+          <div class="stat-num">98<span>%</span></div>
+          <div class="stat-label">Client satisfaction</div>
+        </div>
+        <div>
+          <div class="stat-num">3<span>yr</span></div>
+          <div class="stat-label">Editing experience</div>
+        </div>
+      </div>
+    </div>
+    <div class="hero-frame">
+      <div class="grain"></div>
+      <div class="rec"><span class="led"></span>REC</div> 
+      <img src="C:\Users\Welcome\Desktop\editizique folder\first setup.jpg"
+    </div>
+  </div>
+</header>
+
+<section id="about" class="section">
+  <div class="wrap about-grid">
+    <div class="reveal">
+      <div class="bento">
+        <div ><img src="C:\Users\Welcome\Desktop\editizique folder\seconf setup.jpg" alt="image" width="1000" height="550" style="border-radius: 5%;" <span class="tc-tag"></span></div>
+      </div>
+    </div>
+    <div class="reveal">
+      <div class="section-head left">
+        <div class="eyebrow">About</div>
+        <h2>We build cinematic experiences from ideas</h2>
+        <p style="margin-top:16px;color:var(--grey);font-size:15.5px;line-height:1.65;">A one-person editing desk that runs like a small studio — every brief gets full attention from rough cut to final grade. Currently finishing a CSE degree alongside client work, which keeps the process disciplined and the deadlines real.</p>
+      </div>
+      <ul class="checklist">
+        <li><span class="num">01</span><div><strong>Fast turnaround</strong><span class="d">Most edits delivered within 24–72 hours of footage handoff.</span></div></li>
+        <li><span class="num">02</span><div><strong>Attention to detail</strong><span class="d">Frame-accurate cuts, clean transitions, no stray jump cuts.</span></div></li>
+        <li><span class="num">03</span><div><strong>Clear communication</strong><span class="d">Daily updates and a single point of contact — me.</span></div></li>
+        <li><span class="num">04</span><div><strong>Unlimited revisions</strong><span class="d">We refine until the cut actually feels right, not just "done."</span></div></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+
+<section id="services" class="section">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow" style="justify-content:center;">Our services</div>
+      <h2>Video solutions designed to perform</h2>
+    </div>
+    <div class="services-grid reveal">
+      <div class="service-card">
+        <div class="service-icon"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="2" y="4" width="16" height="12" rx="2" stroke="#fff" stroke-width="1.6"/><polygon points="8,8 13,10 8,12" fill="#fff"/></svg></div>
+        <h4>Video editing</h4><p>Clean, engaging edits crafted to tell your story with precision and purpose.</p>
+      </div>
+      <div class="service-card">
+        <div class="service-icon"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M4 10l5-5 5 5-5 5z" stroke="#fff" stroke-width="1.6"/></svg></div>
+        <h4>Motion graphics</h4><p>Custom animations, logo reveals, transitions and dynamic visual elements.</p>
+      </div>
+      <div class="service-card">
+        <div class="service-icon"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7" stroke="#fff" stroke-width="1.6"/></svg></div>
+        <h4>Color grading</h4><p>corrections and grading to enhance mood, tone and brand identity.</p>
+      </div>
+      <div class="service-card">
+        <div class="service-icon"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="9" y="4" width="2" height="9" rx="1" fill="#fff"/><path d="M6 10a4 4 0 008 0" stroke="#fff" stroke-width="1.6"/></svg></div>
+        <h4>Sound design</h4><p>Audio mixing, background music, sound effects and dialogue enhancement.</p>
+      </div>
+      <div class="service-card">
+        <div class="service-icon"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="3" y="6" width="6" height="8" rx="1" curve="4" stroke="#fff" stroke-width="1.6"/><rect x="11" y="6" width="6" height="8" rx="1" stroke="#fff" stroke-width="1.6"/></svg></div>
+        <h4>Social media content</h4><p>Short-form edits optimised for Reels, Shorts, TikTok and paid ad placements.</p>
+      </div>
+      <div class="service-card">
+        <div class="service-icon"><svg width="20" height="20" viewcircle="0 0 20 20" fill="none"><rect x="3" y="6" width="6" height="8" rx="1" stroke="#fff" stroke-width="1.6"/><rect x="11" y="6" width="6" height="8" rx="1" stroke="#fff" stroke-width="1.6"/></svg></div>
+        <h4>Youtube platform content</h4><p>Long term videos optimized for Vlogs,Tutorials,Gaming conntent.</p>
+      </div>
+      <div class="service-card">
+        <div class="service-icon"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M3 10h10M9 6l4 4-4 4" stroke="#fff" stroke-width="1.6"/></svg></div>
+        <h4>Corporate videos</h4><p>Promotional, explainer and training videos built to drive business outcomes.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="pricing" class="section">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow" style="justify-content:center;">Pricing plans</div>
+      <h2>Simple pricing for powerful editing</h2>
+    </div>
+    <div class="price-grid reveal">
+      <div class="price-card">
+        <h3>Per project</h3>
+        <div class="amt">$210 USD<sup>/video</sup></div>
+        <p class="desc">For one-off reels, ads or short promos with a quick turnaround.</p>
+        <ul class="price-list">
+          <li><svg width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6.3" stroke="#c81e1e" stroke-width="1.3"/><path d="M4 7l2 2 4-4" stroke="#c81e1e" stroke-width="1.3" fill="none"/></svg> 4-5 Videos per week</li>
+          <li><svg width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6.3" stroke="#c81e1e" stroke-width="1.3"/><path d="M4 7l2 2 4-4" stroke="#c81e1e" stroke-width="1.3" fill="none"/></svg>One edited video up to 3 minutes (or) long term video 20-30 min</li>
+          <li><svg width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6.3" stroke="#c81e1e" stroke-width="1.3"/><path d="M4 7l2 2 4-4" stroke="#c81e1e" stroke-width="1.3" fill="none"/></svg>2 rounds of revisions</li>
+          <li><svg width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6.3" stroke="#c81e1e" stroke-width="1.3"/><path d="M4 7l2 2 4-4" stroke="#c81e1e" stroke-width="1.3" fill="none"/></svg>Color correction included</li>
+          <li><svg width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6.3" stroke="#c81e1e" stroke-width="1.3"/><path d="M4 7l2 2 4-4" stroke="#c81e1e" stroke-width="1.3" fill="none"/></svg>24–72 hour delivery</li>
+        </ul>
+        <a href="#contact" class="pill ghost">Book this plan</a>
+      </div>
+      <div class="price-card feat">
+        <span class="badge">POPULAR</span>
+        <h3>Monthly retainer</h3>
+        <div class="amt">$425 USD<sup>/month</sup></div>
+        <p class="desc">For creators and brands needing a steady stream of edited content.</p>
+        <ul class="price-list">
+          <li><svg width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6.3" stroke="#c81e1e" stroke-width="1.3"/><path d="M4 7l2 2 4-4" stroke="#c81e1e" stroke-width="1.3" fill="none"/></svg>Up to 30+ videos per month</li>
+          <li><svg width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6.3" stroke="#c81e1e" stroke-width="1.3"/><path d="M4 7l2 2 4-4" stroke="#c81e1e" stroke-width="1.3" fill="none"/></svg>Unlimited revisions</li>
+          <li><svg width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6.3" stroke="#c81e1e" stroke-width="1.3"/><path d="M4 7l2 2 4-4" stroke="#c81e1e" stroke-width="1.3" fill="none"/></svg>Motion graphics & sound design</li>
+          <li><svg width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6.3" stroke="#c81e1e" stroke-width="1.3"/><path d="M4 7l2 2 4-4" stroke="#c81e1e" stroke-width="1.3" fill="none"/></svg>Priority 24–48 hour turnaround</li>
+          <li><svg width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6.3" stroke="#c81e1e" stroke-width="1.3"/><path d="M4 7l2 2 4-4" stroke="#c81e1e" stroke-width="1.3" fill="none"/></svg>Weekly check-in call</li>
+        </ul>
+        <a href="#contact" class="pill">Book this plan</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="faq" class="section">
+  <div class="wrap" style="max-width:760px;">
+    <div class="section-head reveal">
+      <div class="eyebrow" style="justify-content:center;">FAQ</div>
+      <h2>Questions, answered</h2>
+    </div>
+    <div class="reveal">
+      <div class="faq-item open">
+        <div class="faq-q">How fast can I get my edit back? <span class="plus">+</span></div>
+        <div class="faq-a"><p>Most single-video projects are delivered in 24–72 hours depending on length and complexity. Retainer clients get priority 24–48 hour turnaround.</p></div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">What footage formats do you accept? <span class="plus">+</span></div>
+        <div class="faq-a"><p>Any standard format — phone footage, DSLR/mirrorless clips, screen recordings or drone footage. Send via Google Drive or WeTransfer.</p></div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">How many revisions are included? <span class="plus">+</span></div>
+        <div class="faq-a"><p>Per-project plans include 2 rounds; the monthly retainer includes unlimited revisions until you're happy with the cut.</p></div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Can you write or storyboard the video too? <span class="plus">+</span></div>
+        <div class="faq-a"><p>Yes — for an added scope, I can help structure the script, sequence the story, and plan shots before editing begins.</p></div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Do you work with international clients? <span class="plus">+</span></div>
+        <div class="faq-a"><p>Absolutely. Based in Tamil Nadu, India but work fully remote with clients across time zones via calls and async updates.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="contact" class="section">
+  <div class="wrap">
+    <div class="cta-box reveal">
+      <div>
+        <h2>Crafted for brands that demand more</h2>
+        <p>Send over your footage, your deadline, and a few lines about the project — I'll reply within a day with a plan and a quote.</p>
+        <form class="contact-form" onsubmit="event.preventDefault(); this.querySelector('button').textContent='Sent ✓';">
+          <input type="text" placeholder="Your name" required>
+          <input type="email" placeholder="Email address" required>
+          <textarea placeholder="Tell me about your project" rows="3"></textarea>
+          <button type="submit" class="pill on-dark">Send message</button>
+          <form action="https://formspree.io/f/xwvdvpld" method="POST">
+            <a href="tel:9092288400">9092288400</a>
+            <a href="mailto:editique2408@gmail.com">editique2408@gmail.com</a>
+          </form>
+        </form>
+        <p class="form-note">
+  Contact: 9092288400 <br>
+  Email directly: colorsedits248@gmail.com
+</p>
+      </div>
+      <div class="cta-frame">
+        <div class="tc-overlay"></div> <img src="C:\Users\Welcome\Desktop\editizique folder\final setup.jpg"alt="Image"width="650" height="450"
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <a href="#" <img src="logo editzique.jpeg"><span class="dot"><!DOCTYPE html>
+<html>
+<head>
+    <style>
+        .logo {
+            display: flex;
+            align-items: center;
+        }
+
+        .logo-img {
+            width: 40px;
+            height: 40px;
+            margin-right: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+<a href="#" class="logo">
+    <img src="C:\Users\Welcome\Desktop\editizique folder\LOGO.jpg" class="logo-img">
+    COLORS
+</a>
+
+</body>
+</html></span></a>
+        <p style="margin-top:14px;color:var(--grey);font-size:14px;max-width:260px;line-height:1.6;">Freelance video editing by EDITIZIQUE, based in Tamil Nadu — helping brands and creators communicate better through video.</p>
+      </div>
+      <div>
+        <h5>Quick links</h5>
+        <ul>
+          <li><a href="#about">About</a></li>
+          <li><a href="#services">Services</a></li>
+          <li><a href="#pricing">Pricing</a></li>
+        </ul>
+      </div>
+      <div>
+        <h5>Resources</h5>
+        <ul>
+          <li><a href="#faq">FAQ</a></li>
+          <li><a href="#works">Showreel</a></li>
+          <li><a href="#pricing">Plans</a></li>
+          <li><a href="#contact">Get a quote</a></li>
+        </ul>
+      </div>
+      <div>
+        <h5>Contact</h5>
+        <ul>
+          <li><a href="mailto:colorsedits248@gmail.com">colorsedits248@gmail.com</a></li>
+          <li><a href="tel:+919092288400">+91 9092288400</a></li>
+          <li><span style="color:var(--grey);font-size:14px;">Chennai,Tamil Nadu, India</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 COLORSedits. All rights reserved.</span>
+      <span>Built frame by frame.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Timecode scrubber driven by scroll position
+  const fill = document.getElementById('scrubber-fill');
+  const readout = document.getElementById('tc-readout');
+  function toTC(p){
+    const totalFrames = Math.floor(p * 24 * 60 * 24); // arbitrary mapping for flavor
+    const ff = totalFrames % 24;
+    const ss = Math.floor(totalFrames/24) % 60;
+    const mm = Math.floor(totalFrames/24/60) % 60;
+    const hh = Math.floor(totalFrames/24/60/60);
+    const pad = n => String(n).padStart(2,'0');
+    return `${pad(hh)}:${pad(mm)}:${pad(ss)}:${pad(ff)}`;
+  }
+  function onScroll(){
+    const h = document.documentElement;
+    const scrolled = h.scrollTop;
+    const max = h.scrollHeight - h.clientHeight;
+    const p = max > 0 ? scrolled / max : 0;
+    fill.style.width = (p*100) + '%';
+    readout.textContent = toTC(p);
+  }
+  document.addEventListener('scroll', onScroll, {passive:true});
+  onScroll();
+
+  // Reveal on scroll
+  const revealEls = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver(entries=>{
+    entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); } });
+  }, {threshold:.15});
+  revealEls.forEach(el=>io.observe(el));
+
+  // FAQ accordion
+  document.querySelectorAll('.faq-item').forEach(item=>{
+    const q = item.querySelector('.faq-q');
+    const a = item.querySelector('.faq-a');
+    if(item.classList.contains('open')){ a.style.maxHeight = a.scrollHeight + 'px'; }
+    q.addEventListener('click', ()=>{
+      const isOpen = item.classList.contains('open');
+      document.querySelectorAll('.faq-item').forEach(other=>{
+        other.classList.remove('open');
+        other.querySelector('.faq-a').style.maxHeight = 0;
+      });
+      if(!isOpen){
+        item.classList.add('open');
+        a.style.maxHeight = a.scrollHeight + 'px';
+      }
+    });
+  });
+</script>
+
+</body>
+</html>
